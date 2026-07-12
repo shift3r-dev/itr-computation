@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+tmp/
+app/backend/.venv/
+app/android/.gradle/
+app/android/.sdk/
+app/android/local.properties
+app/android/**/build/
+*.apk
+*.aab
+/*.json
+/*.pdf
+/output/
