@@ -13,7 +13,7 @@ from typing import Any
 from fastapi import Depends, FastAPI, File, HTTPException, Query, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
-from sqlalchemy import func, or_, select
+from sqlalchemy import delete, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.backend.api_models import (
@@ -232,6 +232,34 @@ async def me(user: User = Depends(current_user)) -> dict[str, Any]:
         "is_admin": user.is_admin,
         "created_at": user.created_at.isoformat(),
     }
+
+
+@app.delete("/v1/auth/account", status_code=204)
+async def delete_account(
+    user: User = Depends(current_user),
+    db: Session = Depends(get_db),
+) -> Response:
+    """Permanently delete an account and all associated stored reports."""
+
+    computations = list(
+        db.scalars(select(Computation).where(Computation.user_id == user.id))
+    )
+    try:
+        for computation in computations:
+            if computation.object_key:
+                storage.delete(computation.object_key)
+    except Exception as exc:
+        raise HTTPException(
+            status_code=502,
+            detail="Stored reports could not be deleted. Please retry before deleting the account.",
+        ) from exc
+
+    db.execute(delete(Computation).where(Computation.user_id == user.id))
+    db.execute(delete(RefreshSession).where(RefreshSession.user_id == user.id))
+    db.execute(delete(Feedback).where(Feedback.user_id == user.id))
+    db.delete(user)
+    db.commit()
+    return Response(status_code=204)
 
 
 @app.post("/v1/inspect", response_class=JSONResponse)

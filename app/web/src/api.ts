@@ -36,3 +36,7 @@ export async function signup(email: string, displayName: string, password: strin
 export async function history() {
   return (await api.get<{ items: HistoryItem[] }>('/v1/history')).data.items
 }
+
+export async function deleteAccount() {
+  await api.delete('/v1/auth/account')
+}

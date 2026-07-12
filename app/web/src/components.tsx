@@ -1,5 +1,5 @@
 import { DarkModeOutlined, LightModeOutlined, LockOutlined } from '@mui/icons-material'
-import { AppBar, Box, Button, Chip, Container, IconButton, Stack, Toolbar, Typography } from '@mui/material'
+import { AppBar, Box, Button, Chip, Container, IconButton, Link, Stack, Toolbar, Typography } from '@mui/material'
 import { Link as RouterLink, Outlet } from 'react-router-dom'
 import { useAuth } from './auth'
 
@@ -27,7 +27,7 @@ export function Shell({ mode, toggleMode }: { mode: 'light' | 'dark'; toggleMode
     </AppBar>
     <Outlet />
     <Box component="footer" sx={{ borderTop: 1, borderColor: 'divider', py: 5, mt: 8 }}><Container maxWidth="lg">
-      <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} justifyContent="space-between"><Brand /><Typography variant="body2" color="text.secondary" maxWidth={640}>This software is an independent utility and is not affiliated with or endorsed by the Income Tax Department of India.</Typography></Stack>
+      <Stack direction={{ xs: 'column', md: 'row' }} spacing={3} justifyContent="space-between"><Brand /><Stack direction="row" spacing={2} flexWrap="wrap"><Link component={RouterLink} to="/privacy">Privacy</Link><Link component={RouterLink} to="/terms">Terms</Link><Link component={RouterLink} to="/delete-account">Delete account</Link></Stack><Typography variant="body2" color="text.secondary" maxWidth={520}>This software is an independent utility and is not affiliated with or endorsed by the Income Tax Department of India.</Typography></Stack>
     </Container></Box>
   </Box>
 }

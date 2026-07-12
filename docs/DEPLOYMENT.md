@@ -21,10 +21,24 @@ Set:
 
 ```text
 VITE_API_BASE_URL=https://itr-computation.onrender.com
+VITE_PUBLISHER_NAME=Yuvraj Singh
+VITE_PRIVACY_EMAIL=singhyuvr.aj1211.ys@gmail.com
+VITE_SUPPORT_EMAIL=singhyuvr.aj1211.ys@gmail.com
+VITE_PUBLISHER_COUNTRY=India
+VITE_WEBSITE_URL=https://itr-computation.vercel.app
+VITE_HOSTING_REGION=Oregon, United States (Render US West), with the website delivered through Vercel
+VITE_DATABASE_PROVIDER=Not configured
+VITE_OBJECT_STORAGE_PROVIDER=Not configured
+VITE_POLICY_EFFECTIVE_DATE=13 July 2026
 ```
 
 Add the final Vercel domain to the backend CORS allowlist. `vercel.json` provides
 SPA routing and baseline browser security headers.
+
+The web build deliberately displays a publication warning on `/privacy` until
+all publisher/contact/hosting variables are present. `/delete-account` provides
+both authenticated immediate deletion and an email request route for users who
+cannot sign in.
 
 ## Android release
 
