@@ -18,7 +18,7 @@ def to_decimal(value: Any, default: Decimal = Decimal("0")) -> Decimal:
     if isinstance(value, (int, float)):
         return Decimal(str(value))
     if isinstance(value, str):
-        cleaned = value.strip().replace(",", "").replace("₹", "")
+        cleaned = value.strip().replace(",", "").replace("\u20b9", "")
         cleaned = re.sub(r"^(?:Rs\.?|INR)\s*", "", cleaned, flags=re.I)
         if cleaned.startswith("(") and cleaned.endswith(")"):
             cleaned = f"-{cleaned[1:-1]}"
@@ -44,7 +44,7 @@ def indian_grouping(number: int) -> str:
     return ",".join([*groups, tail])
 
 
-def format_amount(value: Any, symbol: str = "₹") -> str:
+def format_amount(value: Any, symbol: str = "\u20b9") -> str:
     """Return whole-rupee accounting format with bracketed negatives."""
 
     amount = to_decimal(value).quantize(Decimal("1"), rounding=ROUND_HALF_UP)

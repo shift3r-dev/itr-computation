@@ -1,4 +1,9 @@
 fastapi>=0.115,<1
+boto3>=1.35,<2
+jsonschema>=4.23,<5
+PyJWT>=2.9,<3
+psycopg[binary]>=3.2,<4
 python-multipart>=0.0.18,<1
 reportlab>=4.0,<5
+SQLAlchemy>=2.0,<3
 uvicorn[standard]>=0.30,<1

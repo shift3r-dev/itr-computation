@@ -1,0 +1,40 @@
+{
+  "ITR": {
+    "ITR4": {
+      "Form_ITR4": {"FormName": "ITR-4", "AssessmentYear": "2025"},
+      "PersonalInfo": {
+        "PAN": "ABCDE1234F",
+        "AssesseeName": "SAMPLE PRESUMPTIVE ASSESSEE",
+        "Status": "I",
+        "Address": {"City": "Delhi", "State": "Delhi", "PinCode": "110001"}
+      },
+      "FilingStatus": {"ResidentialStatus": "RES", "OptOutNewTaxRegime": "N"},
+      "ScheduleBP": {
+        "PersumptiveInc44AD": {
+          "GrsTotalTrnOver": 3500000,
+          "GrsTrnOverBank": 2800000,
+          "GrsTotalTrnOverInCash": 700000,
+          "TotPersumptiveInc44AD": 245000
+        },
+        "FinanclPartclrOfBusiness": {
+          "CashInHand": 35000,
+          "BalWithBanks": 120000,
+          "SundryDebtors": 280000,
+          "SundryCreditors": 175000,
+          "TotalAssets": 650000,
+          "TotCapLiabilities": 650000
+        }
+      },
+      "IncomeDeductions": {
+        "IncomeFromBusinessProf": 245000,
+        "IncomeOthSrc": 12000,
+        "GrossTotIncome": 257000,
+        "DeductUndChapVIA": {"Section80C": 25000, "TotalChapVIADeductions": 25000},
+        "TotalIncome": 232000
+      },
+      "TaxComputation": {"GrossTaxLiability": 0, "TotTaxPlusIntrstPay": 0},
+      "TaxPaid": {"TaxesPaid": {"TDS": 4500, "TotalTaxesPaid": 4500}},
+      "Refund": {"RefundDue": 4500}
+    }
+  }
+}

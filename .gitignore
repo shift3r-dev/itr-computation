@@ -2,10 +2,16 @@ __pycache__/
 *.py[cod]
 tmp/
 app/backend/.venv/
+app/backend/data/
 app/android/.gradle/
 app/android/.sdk/
 app/android/local.properties
 app/android/**/build/
+app/web/node_modules/
+app/web/dist/
+.env
+*.jks
+*.keystore
 *.apk
 *.aab
 /*.json

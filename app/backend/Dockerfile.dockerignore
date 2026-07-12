@@ -4,6 +4,8 @@ __pycache__
 *.pyc
 *.pdf
 *.json
+!schemas/
+!schemas/**
 output
 tests
 app/android/.gradle

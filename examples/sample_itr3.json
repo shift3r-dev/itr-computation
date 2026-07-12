@@ -1,0 +1,40 @@
+{
+  "ITR": {
+    "ITR3": {
+      "Form_ITR3": {"FormName": "ITR-3", "AssessmentYear": "2025"},
+      "PartA_GEN1": {
+        "PersonalInfo": {
+          "PAN": "ABCDE1234F",
+          "AssesseeName": "SAMPLE BUSINESS ASSESSEE",
+          "Status": "I",
+          "Address": {"City": "Pune", "State": "Maharashtra", "PinCode": "411001"}
+        },
+        "FilingStatus": {"ResidentialStatus": "RES", "OptOutNewTaxRegime": "N"}
+      },
+      "PARTA_PL": {
+        "NoBooksOfAccPL": {
+          "GrossProfit": 1250000,
+          "Expenditure": 425000,
+          "NetIncomeFrmSpecActivity": 825000
+        }
+      },
+      "ITR3ScheduleBP": {"IncChrgUnHdProftGain": 825000},
+      "ScheduleGST": {"TurnoverGrsRcptForGSTIN": 4500000},
+      "PartB-TI": {
+        "ProfBusGain": 825000,
+        "IncFromOS": 15000,
+        "GrossTotalIncome": 840000,
+        "TotalIncome": 840000
+      },
+      "PartB_TTI": {
+        "ComputationOfTaxLiability": {
+          "TaxPayableOnTotalIncome": 45800,
+          "EducationCess": 1832,
+          "GrossTaxLiability": 47632
+        },
+        "TaxPaid": {"TaxesPaid": {"TDS": 50000, "TotalTaxesPaid": 50000}},
+        "Refund": {"RefundDue": 2370}
+      }
+    }
+  }
+}

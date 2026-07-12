@@ -18,11 +18,16 @@ from typing import Any
 from formatter import assessment_to_financial_year, format_date, to_decimal
 from models import (
     Assessee,
+    BankAccount,
+    BusinessSummary,
     ComputationReport,
+    DeductionDetail,
     IncomeSummary,
     LossSummary,
     Property,
     RefundSummary,
+    ScheduleInfo,
+    TaxCreditEntry,
     TaxComputation,
 )
 
@@ -90,12 +95,14 @@ def _walk(value: Any) -> Iterable[tuple[str, Any]]:
 
 
 def _first(data: Any, *aliases: str, default: Any = None) -> Any:
-    """Find the first non-empty value whose normalized key matches an alias."""
+    """Find a non-empty value using caller-specified alias priority."""
 
-    wanted = {_normalize(alias) for alias in aliases}
-    for key, value in _walk(data):
-        if _normalize(key) in wanted and value not in (None, "", [], {}):
-            return value
+    entries = list(_walk(data))
+    for alias in aliases:
+        wanted = _normalize(alias)
+        for key, value in entries:
+            if _normalize(key) == wanted and value not in (None, "", [], {}):
+                return value
     return default
 
 
@@ -191,7 +198,16 @@ def _assessee_name(data: Any) -> str:
 
 def _status(data: Any) -> str:
     value = _text(data, "Status", "AssesseeStatus", default="Individual")
-    return {"I": "Individual", "H": "HUF"}.get(value.upper(), value)
+    return {
+        "I": "Individual",
+        "H": "HUF",
+        "F": "Firm",
+        "LLP": "Limited Liability Partnership",
+        "AOP": "Association of Persons",
+        "BOI": "Body of Individuals",
+        "C": "Company",
+        "T": "Trust",
+    }.get(value.upper(), value)
 
 
 def _residential_status(data: Any) -> str:
@@ -335,6 +351,15 @@ def _parse_income(data: Any, properties: list[Property]) -> IncomeSummary:
     hp = _money(data, "IncomeUnderHeadHouseProperty", "TotalIncomeOfHP", "TotalIncomeFromHouseProperty")
     if properties and not hp:
         hp = sum((prop.income for prop in properties), to_decimal(0))
+    business = _money(
+        data,
+        "IncomeFromBusinessProf",
+        "IncomeFromBusinessProfession",
+        "ProfBusGain",
+        "IncChrgUnHdProftGain",
+        "IncomeChargeableUnderBus",
+        "IncChargeableUnderBus",
+    )
     stcg = _money(data, "ShortTermCapitalGain", "TotalShortTermCapitalGain", "STCG")
     ltcg = _money(data, "LongTermCapitalGain", "TotalLongTermCapitalGain", "LTCG")
     capital = _money(data, "IncomeFromCapitalGains", "TotalCapitalGains", "TotalCapGains")
@@ -353,9 +378,17 @@ def _parse_income(data: Any, properties: list[Property]) -> IncomeSummary:
     other_sources = _money(data, "IncomeFromOtherSources", "TotalIncomeFromOtherSources", "TotOthSrcNoRaceHorse")
     if not other_sources:
         other_sources = savings + fd_interest + dividend + other_income
+    agricultural = _money(
+        data,
+        "AgricultureIncome",
+        "AgriculturalIncome",
+        "NetAgricultureIncome",
+        "NetAgricultureIncomeOrOtherIncomeForRate",
+    )
+    exempt = _money(data, "TotalExemptIncome", "ExemptIncome", "TotExemptIncome")
     gross = _money(data, "GrossTotalIncome", "TotalGrossIncome", "GrossTotIncome")
     if not gross:
-        gross = salary + hp + capital + other_sources
+        gross = salary + hp + business + capital + other_sources
     deduction_80ccd = _money(data, "Deduction80CCD", "Section80CCD", "Sec80CCD")
     if not deduction_80ccd:
         deduction_80ccd = _money(data, "Section80CCD1B") + _money(data, "Section80CCDEmployer")
@@ -379,6 +412,7 @@ def _parse_income(data: Any, properties: list[Property]) -> IncomeSummary:
     return IncomeSummary(
         salary=salary,
         house_property=hp,
+        business_income=business,
         short_term_capital_gain=stcg,
         long_term_capital_gain=ltcg,
         capital_gains=capital,
@@ -387,6 +421,8 @@ def _parse_income(data: Any, properties: list[Property]) -> IncomeSummary:
         dividend=dividend,
         other_income=other_income,
         other_sources=other_sources,
+        agricultural_income=agricultural,
+        exempt_income=exempt,
         gross_total_income=gross,
         deduction_80c=deductions["80c"],
         deduction_80ccd=deductions["80ccd"],
@@ -409,9 +445,17 @@ def _parse_tax(data: Any) -> TaxComputation:
     if not gross:
         gross = normal + special + surcharge + cess
     rebate = _money(data, "Rebate87A", "RebateUs87A", "RebateOnTax")
+    relief_89 = _money(data, "Section89", "ReliefUs89", "Relief89")
+    relief_90 = _money(data, "ReliefUs90", "Section90", "Relief90")
+    relief_91 = _money(data, "ReliefUs91", "Section91", "Relief91")
+    marginal_relief = _money(data, "MarginalRelief", "ReliefMarginal")
+    amt_credit = _money(data, "AMTCredit", "TaxCreditUs115JD", "CreditUs115JD")
     net_tax = _money(data, "NetTax", "TaxAfterRebate")
     if not net_tax:
-        net_tax = max(gross - rebate, to_decimal(0))
+        net_tax = max(
+            gross - rebate - relief_89 - relief_90 - relief_91 - marginal_relief - amt_credit,
+            to_decimal(0),
+        )
     interest_a = _money(data, "Interest234A", "IntrstPayUs234A")
     interest_b = _money(data, "Interest234B", "IntrstPayUs234B")
     interest_c = _money(data, "Interest234C", "IntrstPayUs234C")
@@ -426,6 +470,11 @@ def _parse_tax(data: Any) -> TaxComputation:
         cess=cess,
         gross_tax_liability=gross,
         rebate_87a=rebate,
+        relief_89=relief_89,
+        relief_90=relief_90,
+        relief_91=relief_91,
+        marginal_relief=marginal_relief,
+        amt_credit=amt_credit,
         net_tax=net_tax,
         interest_234a=interest_a,
         interest_234b=interest_b,
@@ -484,6 +533,274 @@ def _parse_losses(data: Any) -> LossSummary:
     )
 
 
+def _mapping_nodes(value: Any) -> Iterable[Mapping[str, Any]]:
+    """Yield every nested mapping, including the supplied mapping itself."""
+
+    if isinstance(value, Mapping):
+        yield value
+        for child in value.values():
+            yield from _mapping_nodes(child)
+    elif isinstance(value, list):
+        for child in value:
+            yield from _mapping_nodes(child)
+
+
+def _parse_business(data: Any) -> BusinessSummary:
+    """Extract ITR-3/4 business and presumptive-income particulars."""
+
+    turnover = _money(
+        data,
+        "GrsTotalTrnOver",
+        "GrossTurnover",
+        "TotalTurnover",
+        "TotalTurnoverGrsRcptGSTIN",
+    )
+    gross_receipts = _money(data, "GrsReceipt", "GrossReceipts", "GrossReceipt")
+    digital_receipts = _money(
+        data,
+        "GrsTrnOverBank",
+        "GrsTrnOverBank44ADA",
+        "DigitalReceipts",
+    )
+    cash_receipts = _money(
+        data,
+        "GrsTotalTrnOverInCash",
+        "GrsTotalTrnOverInCash44ADA",
+        "CashReceipts",
+    )
+    presumptive_44ad = _money(data, "TotPersumptiveInc44AD", "PresumptiveIncome44AD")
+    presumptive_44ada = _money(data, "TotPersumptiveInc44ADA", "PresumptiveIncome44ADA")
+    presumptive_44ae = _money(
+        data,
+        "TotPersumInc44AE",
+        "TotalPrsumptvIncUs44E",
+        "PresumptiveIncome44AE",
+    )
+    business_income = _money(
+        data,
+        "IncomeFromBusinessProf",
+        "ProfBusGain",
+        "IncChrgUnHdProftGain",
+        "IncomeChargeableUnderBus",
+        "IncChargeableUnderBus",
+        "TotalPersumptiveInc",
+    )
+    if not business_income:
+        business_income = presumptive_44ad + presumptive_44ada + presumptive_44ae
+    cash = _money(data, "CashInHand")
+    bank = _money(data, "BalWithBanks", "BalanceWithBanks")
+    return BusinessSummary(
+        nature=_text(
+            data,
+            "NatureOfBusiness",
+            "NatureOfProfession",
+            "BusinessCode",
+            "TradeName",
+            default="Not available",
+        ),
+        turnover=turnover,
+        gross_receipts=gross_receipts,
+        digital_receipts=digital_receipts,
+        cash_receipts=cash_receipts,
+        gross_profit=_money(data, "GrossProfit"),
+        expenses=_money(data, "TotalExpenses", "TotalExpenditure", "Expenses"),
+        net_profit=_money(data, "NetProfit", "NetIncomeFrmSpecActivity"),
+        presumptive_44ad=presumptive_44ad,
+        presumptive_44ada=presumptive_44ada,
+        presumptive_44ae=presumptive_44ae,
+        business_income=business_income,
+        gst_turnover=_money(data, "TurnoverGrsRcptForGSTIN", "GSTTurnover"),
+        capital=_money(data, "PartnerMemberOwnCapital", "ProprietorCapital", "Capital"),
+        secured_loans=_money(data, "SecuredLoans"),
+        unsecured_loans=_money(data, "UnSecuredLoans", "UnsecuredLoans"),
+        fixed_assets=_money(data, "FixedAssets"),
+        inventories=_money(data, "Inventories", "ClosingStock"),
+        debtors=_money(data, "SundryDebtors"),
+        creditors=_money(data, "SundryCreditors"),
+        cash_and_bank=cash + bank,
+        total_assets=_money(data, "TotalAssets"),
+        total_liabilities=_money(data, "TotCapLiabilities", "TotalLiabilities"),
+    )
+
+
+def _parse_bank_accounts(data: Any) -> list[BankAccount]:
+    """Extract and de-duplicate bank accounts from refund schedules."""
+
+    account_key_aliases = {
+        "addtnlbankdetails",
+        "additionalbankdetails",
+        "bankaccountdetails",
+        "bankdetails",
+    }
+    accounts: list[BankAccount] = []
+    seen: set[tuple[str, str]] = set()
+    for key, value in _walk(data):
+        if _normalize(key) not in account_key_aliases:
+            continue
+        for node in _mapping_nodes(value):
+            account_number = _text(
+                node,
+                "BankAccountNo",
+                "AccountNumber",
+                "AccountNo",
+                default="",
+            )
+            ifsc = _text(node, "IFSCCode", "IFSC", default="")
+            if not account_number and not ifsc:
+                continue
+            identity = (account_number, ifsc)
+            if identity in seen:
+                continue
+            seen.add(identity)
+            selected = _text(
+                node,
+                "UseForRefund",
+                "RefundAccount",
+                "BankAccountForRefund",
+                default="N",
+            ).upper() in {"Y", "YES", "TRUE", "1"}
+            accounts.append(
+                BankAccount(
+                    bank_name=_text(node, "BankName", "NameOfBank"),
+                    ifsc=ifsc or "Not available",
+                    account_number=account_number or "Not available",
+                    account_type=_text(node, "AccountType", "BankAccountType"),
+                    selected_for_refund=selected,
+                )
+            )
+    return accounts
+
+
+def _parse_tax_credits(data: Any) -> list[TaxCreditEntry]:
+    """Extract detailed TDS, TCS and tax-payment rows where available."""
+
+    schedule_aliases = {
+        "tdsonsalaries": "TDS - Salary",
+        "scheduleTDS1".lower(): "TDS - Salary",
+        "tdsonoththansals": "TDS - Other",
+        "scheduleTDS2".lower(): "TDS - Other",
+        "scheduletds3": "TDS - Other",
+        "scheduletcs": "TCS",
+        "taxpayments": "Tax payment",
+        "scheduleit": "Tax payment",
+    }
+    credits: list[TaxCreditEntry] = []
+    seen: set[tuple[str, str, str]] = set()
+    for key, value in _walk(data):
+        normalized = _normalize(key)
+        category = schedule_aliases.get(normalized)
+        if not category:
+            continue
+        for node in _mapping_nodes(value):
+            tax_amount = _money(
+                node,
+                "TaxDeducted",
+                "TaxCollected",
+                "TDSClaimed",
+                "TCSClaimed",
+                "TaxPaid",
+                "Amount",
+            )
+            if tax_amount <= 0:
+                continue
+            identifier = _text(
+                node,
+                "TAN",
+                "TANOfDeductor",
+                "BSRCode",
+                "ChallanSerialNo",
+                default="Not available",
+            )
+            deductor = _text(
+                node,
+                "EmployerOrDeductorOrCollectDetl",
+                "NameOfDeductor",
+                "DeductorName",
+                "EmployerName",
+                default="Not available",
+            )
+            identity = (category, identifier, str(tax_amount))
+            if identity in seen:
+                continue
+            seen.add(identity)
+            credits.append(
+                TaxCreditEntry(
+                    category=category,
+                    deductor=deductor,
+                    identifier=identifier,
+                    gross_amount=_money(
+                        node,
+                        "GrossAmount",
+                        "IncomeChargeable",
+                        "GrossPayment",
+                    ),
+                    tax_amount=tax_amount,
+                )
+            )
+    return credits
+
+
+def _parse_deduction_details(data: Any) -> list[DeductionDetail]:
+    """Extract non-zero Chapter VI-A section amounts without assuming schedules."""
+
+    aliases = {
+        "section80c": "80C",
+        "deduction80c": "80C",
+        "section80ccc": "80CCC",
+        "section80ccd1": "80CCD(1)",
+        "section80ccd1b": "80CCD(1B)",
+        "section80ccd2": "80CCD(2)",
+        "section80d": "80D",
+        "deduction80d": "80D",
+        "section80dd": "80DD",
+        "section80ddb": "80DDB",
+        "section80e": "80E",
+        "section80ee": "80EE",
+        "section80eea": "80EEA",
+        "section80eeb": "80EEB",
+        "section80g": "80G",
+        "deduction80g": "80G",
+        "section80gga": "80GGA",
+        "section80ggc": "80GGC",
+        "section80qqb": "80QQB",
+        "section80rrb": "80RRB",
+        "section80tta": "80TTA",
+        "section80ttb": "80TTB",
+        "section80u": "80U",
+    }
+    found: dict[str, Any] = {}
+    for key, value in _walk(data):
+        section = aliases.get(_normalize(key))
+        if not section or isinstance(value, (Mapping, list)):
+            continue
+        amount = to_decimal(value)
+        if amount > found.get(section, to_decimal(0)):
+            found[section] = amount
+    return [DeductionDetail(section=section, amount=amount) for section, amount in sorted(found.items())]
+
+
+def _nonempty_scalar_count(value: Any) -> int:
+    if isinstance(value, Mapping):
+        return sum(_nonempty_scalar_count(child) for child in value.values())
+    if isinstance(value, list):
+        return sum(_nonempty_scalar_count(child) for child in value)
+    return int(value not in (None, ""))
+
+
+def _parse_schedule_inventory(data: Mapping[str, Any]) -> list[ScheduleInfo]:
+    """List populated top-level schedules for transparency and future rendering."""
+
+    itr = data.get("ITR")
+    if not isinstance(itr, Mapping):
+        return []
+    payload = next((value for value in itr.values() if isinstance(value, Mapping)), itr)
+    return [
+        ScheduleInfo(name=str(name), populated_fields=_nonempty_scalar_count(value))
+        for name, value in payload.items()
+        if _nonempty_scalar_count(value) > 0
+    ]
+
+
 def parse_itr_data(data: Mapping[str, Any], source_filename: str = "") -> ComputationReport:
     """Map a decoded ITR JSON object to renderer-ready dataclasses."""
 
@@ -506,6 +823,13 @@ def parse_itr_data(data: Mapping[str, Any], source_filename: str = "") -> Comput
     tax = _parse_tax(data)
     refund = _parse_refund(data, tax)
     losses = _parse_losses(data)
+    business = _parse_business(data)
+    if not income.business_income and business.business_income:
+        income.business_income = business.business_income
+    bank_accounts = _parse_bank_accounts(data)
+    tax_credits = _parse_tax_credits(data)
+    deduction_details = _parse_deduction_details(data)
+    schedules = _parse_schedule_inventory(data)
     warnings: list[str] = []
     for label, value in (("PAN", assessee.pan), ("assessee name", assessee.name), ("assessment year", ay)):
         if value == "Not available":
@@ -520,6 +844,10 @@ def parse_itr_data(data: Mapping[str, Any], source_filename: str = "") -> Comput
         if isinstance(_first(data, "SalaryDetails", "EmployerDetails", default=[]), list)
         else 0,
         "House properties parsed": len(properties),
+        "Business / profession income": str(income.business_income),
+        "Bank accounts parsed": len(bank_accounts),
+        "Tax credit rows parsed": len(tax_credits),
+        "Populated schedules": len(schedules),
         "Parser warnings": "; ".join(warnings) if warnings else "None",
     }
     return ComputationReport(
@@ -529,6 +857,11 @@ def parse_itr_data(data: Mapping[str, Any], source_filename: str = "") -> Comput
         tax=tax,
         refund=refund,
         losses=losses,
+        business=business,
+        bank_accounts=bank_accounts,
+        tax_credits=tax_credits,
+        deduction_details=deduction_details,
+        schedules=schedules,
         important_values=important,
         source_filename=source_filename,
         warnings=warnings,

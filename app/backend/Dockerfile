@@ -13,7 +13,8 @@ WORKDIR /srv
 COPY app/backend/requirements.txt /srv/requirements.txt
 RUN pip install --no-cache-dir -r /srv/requirements.txt
 
-COPY formatter.py models.py parser.py itr1_parser.py itr2_parser.py pdf_generator.py /srv/
+COPY formatter.py models.py parser.py schema_registry.py itr1_parser.py itr2_parser.py itr3_parser.py itr4_parser.py pdf_generator.py /srv/
+COPY schemas /srv/schemas
 COPY app/__init__.py /srv/app/__init__.py
 COPY app/backend /srv/app/backend
 

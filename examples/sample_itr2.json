@@ -1,0 +1,70 @@
+{
+  "ITR": {
+    "FormName": "ITR-2",
+    "AssessmentYear": "2025-26",
+    "FinancialYear": "2024-25",
+    "FilingStatus": "Original return u/s 139(1)",
+    "PersonalInfo": {
+      "AssesseeName": "Asha Mehta",
+      "PAN": "ABCDE1234F",
+      "DateOfBirth": "1984-09-15",
+      "ResidentialStatus": "Resident",
+      "Status": "Individual",
+      "TaxRegime": "New Tax Regime",
+      "Address": {
+        "FlatDoorBuilding": "12 Lake View Apartments",
+        "RoadStreet": "Senapati Bapat Road",
+        "City": "Pune",
+        "State": "Maharashtra",
+        "PinCode": "411016"
+      }
+    },
+    "ScheduleHP": {
+      "HousePropertyDetails": [
+        {
+          "PropertyType": "Let Out",
+          "OwnershipPercent": 50,
+          "Address": "8 Park Road, Pune, Maharashtra 411001",
+          "GrossAnnualValue": 360000,
+          "MunicipalTaxes": 20000,
+          "UnrealizedRent": 0,
+          "InterestUs24b": 120000
+        },
+        {
+          "PropertyType": "Self Occupied",
+          "OwnershipPercent": 100,
+          "Address": "12 Lake View Apartments, Pune",
+          "GrossAnnualValue": 0,
+          "MunicipalTaxes": 0,
+          "InterestUs24b": 175000,
+          "IncomeFromHouseProperty": -175000
+        }
+      ]
+    },
+    "IncomeFromSalary": 1240000,
+    "ShortTermCapitalGain": 82500,
+    "LongTermCapitalGain": 145000,
+    "SavingsAccountInterest": 9600,
+    "FDInterest": 45200,
+    "DividendIncome": 31800,
+    "OtherIncome": 5000,
+    "Deduction80C": 150000,
+    "Deduction80CCD": 50000,
+    "Deduction80D": 35000,
+    "Deduction80G": 10000,
+    "Deduction80TTA": 9600,
+    "TaxOnNormalIncome": 112500,
+    "TaxOnSpecialRateIncome": 24875,
+    "Surcharge": 0,
+    "HealthEducationCess": 5495,
+    "Interest234B": 1250,
+    "Interest234C": 620,
+    "AdvanceTax": 45000,
+    "SelfAssessmentTax": 25000,
+    "TotalTDS": 118000,
+    "TotalTCS": 3500,
+    "ShortTermCapitalLossCarryForward": 22000,
+    "LongTermCapitalLossCarryForward": 18000,
+    "VerificationPlace": "Pune"
+  }
+}
