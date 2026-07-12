@@ -27,18 +27,16 @@ VITE_SUPPORT_EMAIL=singhyuvr.aj1211.ys@gmail.com
 VITE_PUBLISHER_COUNTRY=India
 VITE_WEBSITE_URL=https://itr-computation.vercel.app
 VITE_HOSTING_REGION=Oregon, United States (Render US West), with the website delivered through Vercel
-VITE_DATABASE_PROVIDER=Not configured
-VITE_OBJECT_STORAGE_PROVIDER=Not configured
 VITE_POLICY_EFFECTIVE_DATE=13 July 2026
 ```
 
 Add the final Vercel domain to the backend CORS allowlist. `vercel.json` provides
 SPA routing and baseline browser security headers.
 
-The web build deliberately displays a publication warning on `/privacy` until
-all publisher/contact/hosting variables are present. `/delete-account` provides
-both authenticated immediate deletion and an email request route for users who
-cannot sign in.
+The initial public release is anonymous: accounts, database-backed history and
+object storage are disabled. Add PostgreSQL/R2 only when account or pricing
+features are deliberately introduced, then update the privacy policy and store
+disclosures before deployment.
 
 ## Android release
 

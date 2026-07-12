@@ -78,6 +78,14 @@ def startup() -> None:
 
 _request_windows: dict[str, deque[float]] = defaultdict(deque)
 RATE_LIMIT = int(os.getenv("RATE_LIMIT_PER_MINUTE", "30"))
+ACCOUNTS_ENABLED = os.getenv("ACCOUNTS_ENABLED", "false").lower() == "true"
+
+
+def _require_accounts() -> None:
+    """Reject dormant account/history endpoints during the anonymous launch."""
+
+    if not ACCOUNTS_ENABLED:
+        raise HTTPException(status_code=404, detail="User accounts are not enabled.")
 
 
 def _check_rate_limit(request: Request) -> None:
@@ -129,6 +137,7 @@ async def index() -> dict[str, Any]:
     return {
         "service": "itr-computation",
         "version": "2.0.0",
+        "accounts_enabled": ACCOUNTS_ENABLED,
         "notice": NON_AFFILIATION_NOTICE,
         **supported_forms_metadata(),
     }
@@ -159,6 +168,7 @@ def _normalize_email(email: str) -> str:
 async def signup(payload: SignupRequest, request: Request, db: Session = Depends(get_db)) -> TokenResponse:
     """Create an email account and issue a rotated token pair."""
 
+    _require_accounts()
     _check_rate_limit(request)
     email = _normalize_email(payload.email)
     if db.scalar(select(User).where(User.email == email)):
@@ -179,6 +189,7 @@ async def signup(payload: SignupRequest, request: Request, db: Session = Depends
 async def login(payload: LoginRequest, request: Request, db: Session = Depends(get_db)) -> TokenResponse:
     """Authenticate without revealing whether an email is registered."""
 
+    _require_accounts()
     _check_rate_limit(request)
     email = _normalize_email(payload.email)
     user = db.scalar(select(User).where(User.email == email))
@@ -194,6 +205,7 @@ async def refresh_tokens(
 ) -> TokenResponse:
     """Rotate a refresh token and revoke the previously used session."""
 
+    _require_accounts()
     _check_rate_limit(request)
     claims = decode_token(payload.refresh_token, "refresh")
     token_hash = hashlib.sha256(payload.refresh_token.encode()).hexdigest()
@@ -213,6 +225,7 @@ async def refresh_tokens(
 async def logout(payload: RefreshRequest, db: Session = Depends(get_db)) -> Response:
     """Revoke one refresh session."""
 
+    _require_accounts()
     token_hash = hashlib.sha256(payload.refresh_token.encode()).hexdigest()
     session = db.scalar(select(RefreshSession).where(RefreshSession.token_hash == token_hash))
     if session:
@@ -293,6 +306,8 @@ async def generate(
     except Exception as exc:
         raise HTTPException(status_code=500, detail="Unable to generate the computation PDF.") from exc
     if save_history:
+        if not ACCOUNTS_ENABLED:
+            raise HTTPException(status_code=400, detail="Cloud history is not enabled.")
         user = optional_user(request, db)
         if not user:
             raise HTTPException(status_code=401, detail="Sign in to save computation history.")

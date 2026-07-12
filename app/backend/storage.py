@@ -31,13 +31,19 @@ class ObjectStorage:
 
     def put_pdf(self, user_id: str, content: bytes) -> str:
         key = f"users/{user_id}/computations/{uuid.uuid4()}.pdf"
+        request = {
+            "Bucket": self.bucket,
+            "Key": key,
+            "Body": content,
+            "ContentType": "application/pdf",
+            "CacheControl": "no-store",
+        }
+        # Cloudflare R2 encrypts every object automatically and rejects the
+        # standard S3 SSE header. AWS S3 accepts and uses the explicit header.
+        if not (self.endpoint and "r2.cloudflarestorage.com" in self.endpoint.lower()):
+            request["ServerSideEncryption"] = "AES256"
         self._client().put_object(
-            Bucket=self.bucket,
-            Key=key,
-            Body=content,
-            ContentType="application/pdf",
-            CacheControl="no-store",
-            ServerSideEncryption="AES256",
+            **request,
         )
         return key
 

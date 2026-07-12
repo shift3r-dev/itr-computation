@@ -28,8 +28,8 @@ they were individual-return computations.
 
 - `app/web` - React, TypeScript and Material UI responsive web application.
 - `app/android` - Kotlin and Jetpack Compose Android client.
-- `app/backend` - FastAPI API with inspection, generation, authentication,
-  optional history and private S3/R2 storage.
+- `app/backend` - FastAPI API with anonymous inspection and generation;
+  dormant account/history modules are disabled until a later pricing phase.
 - `schemas/ay2025_26` - locally versioned official ITR-1 through ITR-4 schemas.
 
 See [deployment](docs/DEPLOYMENT.md), [schema coverage](docs/ITR_SCHEMA_COVERAGE.md)

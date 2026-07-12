@@ -14,6 +14,6 @@ Before production release:
 - Complete the Google Play Data safety declaration accurately.
 - Configure the public publisher, privacy contact, support contact and real
   hosting region through the Vercel variables documented in `docs/DEPLOYMENT.md`.
-- Verify `/privacy`, `/terms` and `/delete-account` on the final public domain.
+- Verify `/privacy` and `/terms` on the final public domain.
 
-The included backend uses per-request temporary files, reads the completed PDF into memory, deletes the temporary directory before responding, disables caching and runs without Uvicorn access logs in Docker. Authenticated account deletion removes saved PDF objects, computation metadata, sessions, feedback and the user record.
+The included backend uses per-request temporary files, reads the completed PDF into memory, deletes the temporary directory before responding, disables caching and runs without Uvicorn access logs in Docker. Accounts and persistent report history are disabled for the initial anonymous release.
