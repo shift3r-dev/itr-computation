@@ -184,7 +184,7 @@ class MainActivity : ComponentActivity() {
                 CenterAlignedTopAppBar(
                     title = {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text("ITR Computation", fontWeight = FontWeight.Bold)
+                            Text("ITR Desk", fontWeight = FontWeight.Bold)
                             Text(
                                 "Income & tax liability",
                                 style = MaterialTheme.typography.labelSmall,

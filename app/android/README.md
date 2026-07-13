@@ -1,6 +1,6 @@
-# ITR Computation Android App
+# ITR Desk Android App
 
-Native Kotlin/Jetpack Compose client for the ITR Computation API.
+Native Kotlin/Jetpack Compose client for the ITR computation API.
 
 ## Prerequisites
 

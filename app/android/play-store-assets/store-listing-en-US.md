@@ -2,7 +2,7 @@
 
 ## App name
 
-ITR Computation PDF
+ITR Desk: Tax Reports
 
 ## Short description
 
@@ -10,7 +10,7 @@ Create professional computation PDFs from ITR-1, ITR-2, ITR-3 and ITR-4.
 
 ## Full description
 
-ITR Computation PDF converts an Income Tax Return JSON file downloaded from the
+ITR Desk converts an Income Tax Return JSON file downloaded from the
 Income Tax e-Filing portal into a professionally formatted computation of total
 income and tax liability.
 
