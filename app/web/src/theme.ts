@@ -4,10 +4,12 @@ export const makeTheme = (mode: 'light' | 'dark') =>
   createTheme({
     palette: {
       mode,
-      primary: { main: '#17324d' },
-      secondary: { main: '#d97706' },
-      success: { main: '#176b4d' },
-      background: mode === 'light' ? { default: '#f4f7f9', paper: '#ffffff' } : undefined,
+      primary: { main: mode === 'light' ? '#17324d' : '#78a9d1' },
+      secondary: { main: mode === 'light' ? '#d97706' : '#f2a640' },
+      success: { main: mode === 'light' ? '#176b4d' : '#45b88a' },
+      background: mode === 'light'
+        ? { default: '#f4f7f9', paper: '#ffffff' }
+        : { default: '#091521', paper: '#102231' },
     },
     shape: { borderRadius: 14 },
     typography: {
@@ -18,7 +20,20 @@ export const makeTheme = (mode: 'light' | 'dark') =>
       button: { fontWeight: 700, textTransform: 'none' },
     },
     components: {
-      MuiCard: { styleOverrides: { root: { border: '1px solid', borderColor: 'rgba(100,116,139,.16)' } } },
+      MuiCssBaseline: {
+        styleOverrides: {
+          body: { transition: 'background-color 180ms ease, color 180ms ease' },
+        },
+      },
+      MuiCard: {
+        styleOverrides: {
+          root: {
+            border: '1px solid',
+            borderColor: mode === 'light' ? 'rgba(100,116,139,.16)' : 'rgba(148,163,184,.18)',
+            backgroundImage: 'none',
+          },
+        },
+      },
       MuiButton: { defaultProps: { disableElevation: true }, styleOverrides: { root: { minHeight: 42 } } },
     },
   })
