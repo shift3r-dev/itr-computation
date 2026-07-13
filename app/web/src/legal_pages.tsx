@@ -13,8 +13,8 @@ export function PrivacyPage() {
     <Typography color="text.secondary" mb={4}>Effective {legal.effectiveDate}</Typography>
     {!legalConfigured && <Alert severity="warning" sx={{ mb: 3 }}>Publisher and hosting information must be configured before publication.</Alert>}
     <Card><CardContent sx={{ p: { xs: 3, md: 5 } }}><Stack spacing={2}>
-      <Typography><strong>{legal.publisher}</strong>, based in {legal.country}, operates ITR Computation. Privacy contact: <Link href={privacyLink}>{legal.privacyEmail}</Link>.</Typography>
-      <Alert severity="info">ITR Computation is an independent utility. It is not affiliated with or endorsed by the Income Tax Department of India and does not file income tax returns.</Alert>
+      <Typography><strong>{legal.publisher}</strong>, based in {legal.country}, operates ITR Desk. Privacy contact: <Link href={privacyLink}>{legal.privacyEmail}</Link>.</Typography>
+      <Alert severity="info">ITR Desk is an independent utility. It is not affiliated with or endorsed by the Income Tax Department of India and does not file income tax returns.</Alert>
       <Heading>No user accounts</Heading>
       <Typography>The website and Android application can be used without registration, sign-in or a user account. The service does not currently provide cloud history or persistent saved-report storage.</Typography>
       <Heading>Information processed</Heading>
@@ -43,7 +43,7 @@ export function TermsPage() {
     <Typography variant="h2" mb={1}>Terms of use</Typography>
     <Typography color="text.secondary" mb={4}>Effective {legal.effectiveDate}</Typography>
     <Card><CardContent sx={{ p: { xs: 3, md: 5 } }}><Stack spacing={2}>
-      <Typography>By using ITR Computation, you agree to these terms with <strong>{legal.publisher}</strong>.</Typography>
+      <Typography>By using ITR Desk, you agree to these terms with <strong>{legal.publisher}</strong>.</Typography>
       <Heading>Purpose</Heading><Typography>The service converts a user-selected ITR JSON into an informational computation report. It is not an income-tax filing service, government service, audit, legal opinion, tax advice or certificate from a Chartered Accountant.</Typography>
       <Heading>Access</Heading><Typography>The current service is available without an account. Reasonable technical limits may be applied to protect availability. Pricing or account features may be introduced only after the application, policy and store disclosures are updated.</Typography>
       <Heading>Your responsibilities</Heading><Typography>You must have authority to process the uploaded return, keep source files and reports secure, verify every generated value against the filed ITR and supporting records, and obtain professional advice before relying on the report for consequential decisions.</Typography>
