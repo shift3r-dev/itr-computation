@@ -8,12 +8,14 @@ import re
 import time
 from collections import defaultdict, deque
 from collections.abc import Callable
+from functools import cache
 from typing import Any
 
 from fastapi import Depends, FastAPI, File, HTTPException, Query, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
 from sqlalchemy import delete, func, or_, select
+from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
 from app.backend.api_models import (
@@ -70,11 +72,18 @@ app.add_middleware(
 )
 
 
+@cache
+def _ensure_database() -> None:
+    """Cache successful initialization only, so a later request can retry."""
+    init_db()
+
+
 @app.on_event("startup")
 def startup() -> None:
-    """Initialize development persistence; production may use migrations."""
+    """Anonymous inspection and PDF generation do not require a database."""
+    if ACCOUNTS_ENABLED:
+        _ensure_database()
 
-    init_db()
 
 _request_windows: dict[str, deque[float]] = defaultdict(deque)
 RATE_LIMIT = int(os.getenv("RATE_LIMIT_PER_MINUTE", "30"))
@@ -443,20 +452,25 @@ async def delete_history(
 
 
 @app.post("/v1/feedback", status_code=201)
-async def feedback(
+def feedback(
     payload: FeedbackRequest,
     request: Request,
     db: Session = Depends(get_db),
 ) -> dict[str, str]:
-    user = optional_user(request, db)
-    db.add(
-        Feedback(
-            user_id=user.id if user else None,
-            rating=payload.rating,
-            message=payload.message.strip(),
+    try:
+        _ensure_database()
+        user = optional_user(request, db)
+        db.add(
+            Feedback(
+                user_id=user.id if user else None,
+                rating=payload.rating,
+                message=payload.message.strip(),
+            )
         )
-    )
-    db.commit()
+        db.commit()
+    except OperationalError:
+        db.rollback()
+        raise HTTPException(status_code=503, detail="Feedback storage is temporarily unavailable.") from None
     return {"status": "received"}
 
 
